@@ -1,0 +1,98 @@
+
+using ECommerce_WebAPI.Data;
+using ECommerce_WebAPI.Mapping;
+using ECommerce_WebAPI.Repository;
+using ECommerce_WebAPI.Repository.Contracts;
+using ECommerce_WebAPI.Services;
+using ECommerce_WebAPI.Services.Cotracts;
+using Mapster;
+using MapsterMapper;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.Filters;
+using System.Reflection;
+
+namespace ECommerce_WebAPI
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
+
+
+            //CONTROLLERS
+            builder.Services.AddControllers();
+
+            //SWAGGER
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "SCAA API",
+                    Version = "v1",
+                    Description = "API for SCAA final project"
+                });
+
+
+                #region XML Documentation
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                options.IncludeXmlComments(xmlPath);
+                #endregion
+
+
+                #region Examples
+                options.ExampleFilters();
+                #endregion
+            });
+
+            builder.Services.AddSwaggerExamplesFromAssemblyOf<Program>();
+
+
+            //DATABASE
+            builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+
+            //REPOSITORIES
+            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+            builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+            builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();
+            builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
+
+
+            //SERVICES
+            builder.Services.AddScoped<IProductService, ProductService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
+            builder.Services.AddScoped<ISupplierService, SupplierService>();
+
+
+            //MAPSTER
+            var config = TypeAdapterConfig.GlobalSettings;
+            config.Scan(typeof(MappingConfig).Assembly);
+
+            builder.Services.AddSingleton(config);
+            builder.Services.AddScoped<IMapper, ServiceMapper>();
+
+
+
+            var app = builder.Build();
+
+
+            //DB AUTO UPDATE
+            using var scope = app.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            dbContext.Database.Migrate();
+
+
+            app.UseSwagger();
+            app.UseSwaggerUI();
+            app.UseHttpsRedirection();
+            app.UseAuthorization();
+            app.MapControllers();
+            app.Run();
+        }
+    }
+}
