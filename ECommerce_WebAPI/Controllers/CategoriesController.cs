@@ -1,7 +1,10 @@
-﻿using ECommerce_WebAPI.Models.Category;
+﻿using ECommerce_WebAPI.Entities;
+using ECommerce_WebAPI.Models.Category;
+using ECommerce_WebAPI.Services;
 using ECommerce_WebAPI.Services.Cotracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace ECommerce_WebAPI.Controllers
 {
@@ -14,50 +17,45 @@ namespace ECommerce_WebAPI.Controllers
         {
             var result = await categoryService.CreateCategoryAsync(request);
 
-            if (result == 0)
-                return BadRequest();
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.Created));
 
-            return Ok();
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAllCategories()
         {
-            var categories = await categoryService.GetAllCategoriesAsync();
-            return Ok(categories);
+            var result = await categoryService.GetAllCategoriesAsync();
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
+
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCategoryById([FromRoute] Guid id)
         {
-            var category = await categoryService.GetCategoryByIdAsync(id);
+            var result = await categoryService.GetCategoryByIdAsync(id);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
 
-            if (category is null)
-                return NotFound();
-
-            return Ok(category);
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpPut]
         public async Task<IActionResult> UpdateCategory([FromBody] CategoryForUpdatingDto request)
         {
             var result = await categoryService.UpdateCategoryAsync(request);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
 
-            if (result == 0)
-                return NotFound();
-
-            return Ok();
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCategory([FromRoute] Guid id)
         {
             var result = await categoryService.DeleteCategoryAsync(id);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
 
-            if (result == 0)
-                return NotFound();
-
-            return Ok();
+            return StatusCode(response.HttpStatusCode, response);
         }
     }
 }

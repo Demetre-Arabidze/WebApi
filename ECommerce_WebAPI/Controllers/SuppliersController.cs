@@ -3,6 +3,7 @@ using ECommerce_WebAPI.Services;
 using ECommerce_WebAPI.Services.Cotracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace ECommerce_WebAPI.Controllers
 {
@@ -14,51 +15,45 @@ namespace ECommerce_WebAPI.Controllers
         public async Task<IActionResult> CreateSupplier([FromBody] SupplierForCreatingDto request)
         {
             var result = await supplierService.CreateSupplierAsync(request);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
 
-            if (result == 0)
-                return BadRequest();
-
-            return Ok();
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAllSuppliers()
         {
-            var suppliers = await supplierService.GetAllSuppliersAsync();
-            return Ok(suppliers);
+            var result = await supplierService.GetAllSuppliersAsync();
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
+
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetSupplierById([FromRoute] Guid id)
         {
-            var supplier = await supplierService.GetSupplierByIdAsync(id);
+            var result = await supplierService.GetSupplierByIdAsync(id);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
 
-            if (supplier is null)
-                return NotFound();
-
-            return Ok(supplier);
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpPut]
         public async Task<IActionResult> UpdateSupplier([FromBody] SupplierForUpdatingDto request)
         {
             var result = await supplierService.UpdateSupplierAsync(request);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
 
-            if (result == 0)
-                return NotFound();
-
-            return Ok();
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteSupplier([FromRoute] Guid id)
         {
             var result = await supplierService.DeleteSupplierAsync(id);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
 
-            if (result == 0)
-                return NotFound();
-
-            return Ok();
+            return StatusCode(response.HttpStatusCode, response);
         }
     }
 }

@@ -3,6 +3,7 @@ using ECommerce_WebAPI.Services.Cotracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Filters;
+using System.Net;
 
 namespace ECommerce_WebAPI.Controllers
 {
@@ -14,35 +15,37 @@ namespace ECommerce_WebAPI.Controllers
         [SwaggerRequestExample(typeof(ProductForCreatingDto), typeof(ProductForCreatingDtoExample))]
         public async Task<IActionResult> CreateProduct([FromBody] ProductForCreatingDto request)
         {
-            await productService.CreateNewProductAsync(request);
-            return Created();
+            var result = await productService.CreateNewProductAsync(request);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.Created));
+
+            return StatusCode(response.HttpStatusCode, response);
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAllProducts()
         {
-            var products = await productService.GetAllProductsAsync();
-            return Ok(products);
+            var result = await productService.GetAllProductsAsync();
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
+
+            return StatusCode(response.HttpStatusCode, response);
         }
 
-        [HttpGet("{Id}")]
+        [HttpGet("{productId}")]
         public async Task<IActionResult> GetProductById([FromRoute] Guid productId)
         {
-            var product = await productService.GetProductByIdAsync(productId);
+            var result = await productService.GetProductByIdAsync(productId);
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
 
-            if (product is null)
-                return NotFound();
-
-            return Ok(product);
+            return StatusCode(response.HttpStatusCode, response);
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("{productId}")]
         public async Task<IActionResult> DeleteProduct([FromRoute] Guid productId)
         {
             var result = await productService.DeleteProductAsync(productId);
-            if (result == 0)
-                return NotFound();
-            return Ok();
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.NoContent));
+
+            return StatusCode(response.HttpStatusCode, response);
         }
 
 
@@ -51,9 +54,10 @@ namespace ECommerce_WebAPI.Controllers
         public async Task<IActionResult> UpdateProduct([FromBody] ProductForUpdatingDto request)
         {
             var result = await productService.UpdateProductAsync(request);
-            if (result == 0)
-                return NotFound();
-            return Ok();
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
+
+            return StatusCode(response.HttpStatusCode, response);
+
         }
     }
 }

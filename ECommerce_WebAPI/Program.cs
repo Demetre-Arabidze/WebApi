@@ -1,6 +1,6 @@
-
 using ECommerce_WebAPI.Data;
 using ECommerce_WebAPI.Mapping;
+using ECommerce_WebAPI.Middleware;
 using ECommerce_WebAPI.Repository;
 using ECommerce_WebAPI.Repository.Contracts;
 using ECommerce_WebAPI.Services;
@@ -87,6 +87,7 @@ namespace ECommerce_WebAPI
             dbContext.Database.Migrate();
 
 
+            app.UseMiddleware<ErrorHandlingMiddleware>();
             app.UseSwagger();
             app.UseSwaggerUI();
             app.UseHttpsRedirection();
