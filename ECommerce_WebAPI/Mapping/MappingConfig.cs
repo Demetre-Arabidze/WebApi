@@ -30,11 +30,16 @@ namespace ECommerce_WebAPI.Mapping
 
 
             config.NewConfig<Product, ProductForGettingDto>()
-            .Map(dest => dest.Id, src => src.Id)
-            .Map(dest => dest.ProductName, src => src.ProductName)
-            .Map(dest => dest.Price, src => src.Price)
-            .Map(dest => dest.Quantity, src => src.Quantity)
-            .Map(dest => dest.Category, src => src.Category);
+                .Map(dest => dest.Id, src => src.Id)
+                .Map(dest => dest.ProductName, src => src.ProductName)
+                .Map(dest => dest.Price, src => src.Price)
+                .Map(dest => dest.Category, src => src.Category);
+
+
+            config.NewConfig<Product, ProductListForGettingDto>()
+                .Map(dest => dest.Id, src => src.Id)
+                .Map(dest => dest.ProductName, src => src.ProductName)
+                .Map(dest => dest.Price, src => src.Price);
 
 
             config.NewConfig<ProductForUpdatingDto, Product>()
@@ -43,6 +48,7 @@ namespace ECommerce_WebAPI.Mapping
                 .Map(dest => dest.Quantity, src => src.Quantity)
                 .Map(dest => dest.CategoryId, src => src.CategoryId)
                 .Map(dest => dest.SupplierId, src => src.SupplierId);
+
 
             config.NewConfig<Supplier, SupplierForGettingDto>()
                 .Map(dest => dest.Id, src => src.Id)

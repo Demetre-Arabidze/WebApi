@@ -1,11 +1,13 @@
 ﻿using ECommerce_WebAPI.Entities;
 using ECommerce_WebAPI.Exceptions;
+using ECommerce_WebAPI.Models.Common;
 using ECommerce_WebAPI.Models.Product;
 using ECommerce_WebAPI.Repository;
 using ECommerce_WebAPI.Repository.Contracts;
 using ECommerce_WebAPI.Services.Cotracts;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace ECommerce_WebAPI.Services
 {
@@ -63,8 +65,6 @@ namespace ECommerce_WebAPI.Services
             return await productRepository.SaveAsync();
         }
 
-
-        //TODO : Add Pagination
         public async Task<IEnumerable<ProductForGettingDto>> GetAllProductsAsync()
         {
             var products = await productRepository.GetAllAsync();
@@ -92,6 +92,49 @@ namespace ECommerce_WebAPI.Services
                 throw new NotFoundException($"Product with id: {productId} not found");
 
             return mapper.Map<ProductForGettingDto>(product);
+        }
+
+        public async Task<PagedResponseDto<ProductListForGettingDto>> GetProductsByCategoryId(Guid categoryId, PagedRequestDto parameters)
+        {
+            if (categoryId == Guid.Empty)
+                throw new BadRequestException("Category id is required");
+
+            var categoryExsists = await categoryRepository.ExistsAsync(c => c.Id == categoryId);
+
+            if (!categoryExsists)
+                throw new NotFoundException("Category not found");
+
+            Expression<Func<Product, object>> orderBy = parameters.SortBy?.ToLower() switch
+            {
+                "productname" => p => p.ProductName,
+                "price" => p => p.Price,
+                _ => p => p.Id
+            };
+
+            var products = await productRepository.GetAllAsync(
+                orderBy: orderBy,
+                ascending: parameters.Ascending,
+                pageNumber: parameters.PageNumber,
+                pageSize: parameters.PageSize
+            );
+
+            if (products.Items.Count() == 0)
+                return new PagedResponseDto<ProductListForGettingDto>
+                {
+                    Items = Enumerable.Empty<ProductListForGettingDto>(),
+                    TotalCount = 0,
+                    PageNumber = parameters.PageNumber,
+                    PageSize = parameters.PageSize
+                };
+
+            var result = mapper.Map<IEnumerable<ProductListForGettingDto>>(products.Items);
+            return new PagedResponseDto<ProductListForGettingDto>
+            {
+                Items = result,
+                TotalCount = products.TotalCount,
+                PageNumber = parameters.PageNumber,
+                PageSize = parameters.PageSize
+            };
         }
 
         public async Task<int> UpdateProductAsync(ProductForUpdatingDto request)

@@ -39,7 +39,7 @@ namespace ECommerce_WebAPI.Services
             return mapper.Map<IEnumerable<CategoryForGettingDto>>(categories);
         }
 
-        public async Task<CategoryForGettingDto?> GetCategoryByIdAsync(Guid id)
+        public async Task<CategoryForGettingDto> GetCategoryByIdAsync(Guid id)
         {
             if (id == Guid.Empty)
                 throw new BadRequestException("Category id is required");

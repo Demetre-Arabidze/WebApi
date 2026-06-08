@@ -1,5 +1,6 @@
 ﻿using ECommerce_WebAPI.Entities;
 using ECommerce_WebAPI.Models.Category;
+using ECommerce_WebAPI.Models.Common;
 using ECommerce_WebAPI.Services;
 using ECommerce_WebAPI.Services.Cotracts;
 using Microsoft.AspNetCore.Http;
@@ -10,7 +11,9 @@ namespace ECommerce_WebAPI.Controllers
 {
     [Route("api/categories")]
     [ApiController]
-    public class CategoriesController(ICategoryService categoryService) : ControllerBase
+    public class CategoriesController(
+        ICategoryService categoryService,
+        IProductService productService) : ControllerBase
     {
         [HttpPost]
         public async Task<IActionResult> CreateCategory([FromBody] CategoryForCreatingDto request)
@@ -39,6 +42,18 @@ namespace ECommerce_WebAPI.Controllers
 
             return StatusCode(response.HttpStatusCode, response);
         }
+
+        [HttpGet("{categoryId}/products")]
+        public async Task<IActionResult> GetCategoryProducts([FromRoute] Guid categoryId, [FromQuery] PagedRequestDto parameters)
+        {
+            var result = await productService.GetProductsByCategoryId(categoryId, parameters);
+
+            var response = new CommonResponse(CommonResponseMessage.SuccessMessage, result, true, Convert.ToInt32(HttpStatusCode.OK));
+
+            return StatusCode(response.HttpStatusCode, response);
+        }
+
+
 
         [HttpPut]
         public async Task<IActionResult> UpdateCategory([FromBody] CategoryForUpdatingDto request)
