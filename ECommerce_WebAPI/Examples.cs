@@ -1,4 +1,6 @@
-﻿using ECommerce_WebAPI.Models.Product;
+﻿using ECommerce_WebAPI.Models.Authentication;
+using ECommerce_WebAPI.Models.Category;
+using ECommerce_WebAPI.Models.Product;
 using Swashbuckle.AspNetCore.Filters;
 
 namespace ECommerce_WebAPI
@@ -33,6 +35,23 @@ namespace ECommerce_WebAPI
                 SupplierId = Guid.Parse("22222222-0000-0000-0000-000000000001")
             };
         }
+    }
 
+    public sealed record CategoryForUpdatingDtoExample : IExamplesProvider<CategoryForUpdatingDto>
+    {
+        public CategoryForUpdatingDto GetExamples() =>
+            new CategoryForUpdatingDto() { Id = Guid.Parse("11111111-0000-0000-0000-000000000001"), CategoryName = "Updated Test Category" };
+    }
+
+    public sealed record RegistrationRequestDtoExample : IExamplesProvider<RegistrationRequestDto>
+    {
+        public RegistrationRequestDto GetExamples() =>
+            new RegistrationRequestDto() { Email = "admin@gmail.com", Password = "Admin123456789!" };
+    }
+
+    public sealed record LoginRequestDtoExample : IExamplesProvider<LoginRequestDto>
+    {
+        public LoginRequestDto GetExamples() =>
+            new LoginRequestDto() { UserName = "admin@gmail.com", Password = "Admin123456789!" };
     }
 }

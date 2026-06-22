@@ -1,5 +1,6 @@
 ﻿using ECommerce_WebAPI.Models.Product;
 using ECommerce_WebAPI.Services.Cotracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Filters;
@@ -12,6 +13,7 @@ namespace ECommerce_WebAPI.Controllers
     public class ProductsController(IProductService productService) : ControllerBase
     {
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [SwaggerRequestExample(typeof(ProductForCreatingDto), typeof(ProductForCreatingDtoExample))]
         public async Task<IActionResult> CreateProduct([FromBody] ProductForCreatingDto request)
         {
@@ -40,6 +42,7 @@ namespace ECommerce_WebAPI.Controllers
         }
 
         [HttpDelete("{productId}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteProduct([FromRoute] Guid productId)
         {
             var result = await productService.DeleteProductAsync(productId);
@@ -50,6 +53,7 @@ namespace ECommerce_WebAPI.Controllers
 
 
         [HttpPut]
+        [Authorize(Roles = "Admin")]
         [SwaggerRequestExample(typeof(ProductForUpdatingDto), typeof(ProductForUpdatingDtoExample))]
         public async Task<IActionResult> UpdateProduct([FromBody] ProductForUpdatingDto request)
         {

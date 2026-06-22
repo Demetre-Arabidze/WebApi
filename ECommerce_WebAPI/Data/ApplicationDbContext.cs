@@ -1,17 +1,21 @@
 ﻿using ECommerce_WebAPI.Entities;
+using ECommerce_WebAPI.Models.Authentication;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce_WebAPI.Data
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder builder)
         {
-            modelBuilder.SeedData();
+            base.OnModelCreating(builder);
+            builder.SeedData();
+            builder.NormalizeIdentityTableNames();
         }
 
         public DbSet<Category> Categories { get; set; }
@@ -20,5 +24,7 @@ namespace ECommerce_WebAPI.Data
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<Supplier> Suppliers { get; set; }
+        public DbSet<ApplicationUser> ApplicationUsers { get; set; }
+
     }
 }

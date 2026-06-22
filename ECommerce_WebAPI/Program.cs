@@ -1,16 +1,21 @@
 using ECommerce_WebAPI.Data;
 using ECommerce_WebAPI.Mapping;
 using ECommerce_WebAPI.Middleware;
+using ECommerce_WebAPI.Models.Authentication;
 using ECommerce_WebAPI.Repository;
 using ECommerce_WebAPI.Repository.Contracts;
 using ECommerce_WebAPI.Services;
 using ECommerce_WebAPI.Services.Cotracts;
 using Mapster;
 using MapsterMapper;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
+using System.Text;
 
 namespace ECommerce_WebAPI
 {
@@ -33,6 +38,23 @@ namespace ECommerce_WebAPI
                     Version = "v1",
                     Description = "API for SCAA final project"
                 });
+
+                #region Security Header
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    In = ParameterLocation.Header,
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    Description = "Just paste your token below (without the 'Bearer ' prefix)"
+                });
+
+                options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                });
+                #endregion
 
 
                 #region XML Documentation
@@ -67,6 +89,8 @@ namespace ECommerce_WebAPI
             builder.Services.AddScoped<IProductService, ProductService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<ISupplierService, SupplierService>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
 
             //MAPSTER
@@ -75,6 +99,47 @@ namespace ECommerce_WebAPI
 
             builder.Services.AddSingleton(config);
             builder.Services.AddScoped<IMapper, ServiceMapper>();
+
+
+            //IDENTITY
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.Password.RequireDigit = true;
+                options.Password.RequireNonAlphanumeric = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequiredLength = 9;
+
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+
+
+            //AUTHENTICATION
+            var secret = builder.Configuration.GetValue<string>("JWT:Secret");
+            var issuer = builder.Configuration.GetValue<string>("JWT:Issuer");
+            var audience = builder.Configuration.GetValue<string>("JWT:Audience");
+            var key = Encoding.ASCII.GetBytes(secret);
+
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    ValidateIssuerSigningKey = true,
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidIssuer = issuer,
+                    ValidAudience = audience
+                };
+            });
 
 
 
@@ -91,6 +156,7 @@ namespace ECommerce_WebAPI
             app.UseSwagger();
             app.UseSwaggerUI();
             app.UseHttpsRedirection();
+            app.UseAuthentication();
             app.UseAuthorization();
             app.MapControllers();
             app.Run();

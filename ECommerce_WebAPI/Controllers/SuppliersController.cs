@@ -1,6 +1,7 @@
 ﻿using ECommerce_WebAPI.Models.Supplier;
 using ECommerce_WebAPI.Services;
 using ECommerce_WebAPI.Services.Cotracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -12,6 +13,7 @@ namespace ECommerce_WebAPI.Controllers
     public class SuppliersController(ISupplierService supplierService) : ControllerBase
     {
         [HttpPost]
+        [Authorize(Roles = "Supplier")]
         public async Task<IActionResult> CreateSupplier([FromBody] SupplierForCreatingDto request)
         {
             var result = await supplierService.CreateSupplierAsync(request);
@@ -39,6 +41,7 @@ namespace ECommerce_WebAPI.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Supplier")]
         public async Task<IActionResult> UpdateSupplier([FromBody] SupplierForUpdatingDto request)
         {
             var result = await supplierService.UpdateSupplierAsync(request);
@@ -48,6 +51,7 @@ namespace ECommerce_WebAPI.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Supplier")]
         public async Task<IActionResult> DeleteSupplier([FromRoute] Guid id)
         {
             var result = await supplierService.DeleteSupplierAsync(id);

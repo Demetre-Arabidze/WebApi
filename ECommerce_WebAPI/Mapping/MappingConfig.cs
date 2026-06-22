@@ -1,4 +1,5 @@
 ﻿using ECommerce_WebAPI.Entities;
+using ECommerce_WebAPI.Models.Authentication;
 using ECommerce_WebAPI.Models.Category;
 using ECommerce_WebAPI.Models.Product;
 using ECommerce_WebAPI.Models.Supplier;
@@ -60,6 +61,13 @@ namespace ECommerce_WebAPI.Mapping
             config.NewConfig<SupplierForUpdatingDto, Supplier>()
                 .Map(dest => dest.Id, src => src.Id)
                 .Map(dest => dest.SupplierName, src => src.SupplierName);
+
+
+            config.NewConfig<RegistrationRequestDto, ApplicationUser>()
+                .Map(dest => dest.UserName, src => src.Email)
+                .Map(dest => dest.NormalizedUserName, src => src.Email.ToUpper())
+                .Map(dest => dest.Email, src => src.Email)
+                .Map(dest => dest.NormalizedEmail, src => src.Email.ToUpper());
         }
     }
 }
