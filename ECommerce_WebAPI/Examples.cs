@@ -1,5 +1,6 @@
 ﻿using ECommerce_WebAPI.Models.Authentication;
 using ECommerce_WebAPI.Models.Category;
+using ECommerce_WebAPI.Models.Notification;
 using ECommerce_WebAPI.Models.Product;
 using Swashbuckle.AspNetCore.Filters;
 
@@ -46,12 +47,18 @@ namespace ECommerce_WebAPI
     public sealed record RegistrationRequestDtoExample : IExamplesProvider<RegistrationRequestDto>
     {
         public RegistrationRequestDto GetExamples() =>
-            new RegistrationRequestDto() { Email = "admin@gmail.com", Password = "Admin123456789!" };
+            new RegistrationRequestDto() { Email = "arabidzedemetre321@gmail.com", Password = "Admin123456789!" };
     }
 
     public sealed record LoginRequestDtoExample : IExamplesProvider<LoginRequestDto>
     {
         public LoginRequestDto GetExamples() =>
-            new LoginRequestDto() { UserName = "admin@gmail.com", Password = "Admin123456789!" };
+            new LoginRequestDto() { UserName = "arabidzedemetre321@gmail.com", Password = "Admin123456789!" };
+    }
+
+    public sealed record SendEmailRequestDtoExample : IExamplesProvider<SendEmailRequest>
+    {
+        public SendEmailRequest GetExamples()
+            => new SendEmailRequest(to: "arabidzedemetre321@gmail.com", subject: "Test Subject", body: "<h3>Test Body</h3>");
     }
 }

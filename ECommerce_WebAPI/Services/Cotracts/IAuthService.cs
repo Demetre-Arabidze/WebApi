@@ -4,8 +4,9 @@ namespace ECommerce_WebAPI.Services.Cotracts
 {
     public interface IAuthService
     {
-        Task<string> RegisterAdminAsync(RegistrationRequestDto registrationRequestDto);
-        Task<string> RegisterSupplierAsync(RegistrationRequestDto registrationRequestDto);
+        Task<string> RegisterAdminAsync(RegistrationRequestDto registrationRequestDto, string accountConfirmationUrl = null);
+        Task<string> RegisterSupplierAsync(RegistrationRequestDto registrationRequestDto, string accountConfirmationUrl = null);
         Task<LoginResponseDto> LoginAsync(LoginRequestDto loginRequestDto);
+        Task ConfirmEmailAsync(string userId, string token);
     }
 }

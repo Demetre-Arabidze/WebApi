@@ -91,6 +91,8 @@ namespace ECommerce_WebAPI
             builder.Services.AddScoped<ISupplierService, SupplierService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+            builder.Services.AddSingleton<ISmtpClient, SmtpClientWrapper>();
+            builder.Services.AddSingleton<IEmailService, EmailService>();
 
 
             //MAPSTER
@@ -147,9 +149,17 @@ namespace ECommerce_WebAPI
 
 
             //DB AUTO UPDATE
-            using var scope = app.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            dbContext.Database.Migrate();
+            try
+            {
+                using var scope = app.Services.CreateScope();
+                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                if (context.Database.GetPendingMigrations().Any())
+                    context.Database.Migrate();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Migration failed: {ex.Message}", ex);
+            }
 
 
             app.UseMiddleware<ErrorHandlingMiddleware>();

@@ -12,11 +12,13 @@ namespace ECommerce_WebAPI.Controllers
     {
         [HttpPost("registeradmin")]
         [SwaggerRequestExample(typeof(RegistrationRequestDto), typeof(RegistrationRequestDtoExample))]
-        public async Task<IActionResult> RegisterAdmin([FromBody] RegistrationRequestDto model)
+        public async Task<IActionResult> RegisterAdmin(
+            [FromBody] RegistrationRequestDto model,
+            [FromQuery] string accountConfirmationUrl)
         {
-            var result = await authService.RegisterAdminAsync(model);
+            var result = await authService.RegisterAdminAsync(model, accountConfirmationUrl);
 
-            var response = new CommonResponse()
+            var response = new CommonResponse
             {
                 Message = "Admin registered successfully",
                 IsSuccess = true,
@@ -27,13 +29,16 @@ namespace ECommerce_WebAPI.Controllers
             return StatusCode(response.HttpStatusCode, response);
         }
 
+
         [HttpPost("registersupplier")]
         [SwaggerRequestExample(typeof(RegistrationRequestDto), typeof(RegistrationRequestDtoExample))]
-        public async Task<IActionResult> RegisterSupplier([FromBody] RegistrationRequestDto model)
+        public async Task<IActionResult> RegisterSupplier(
+            [FromBody] RegistrationRequestDto model,
+            [FromQuery] string accountConfirmationUrl)
         {
-            var result = await authService.RegisterSupplierAsync(model);
+            var result = await authService.RegisterSupplierAsync(model, accountConfirmationUrl);
 
-            var response = new CommonResponse()
+            var response = new CommonResponse
             {
                 Message = "Supplier registered successfully",
                 IsSuccess = true,
@@ -51,12 +56,30 @@ namespace ECommerce_WebAPI.Controllers
         {
             var result = await authService.LoginAsync(model);
 
-            var response = new CommonResponse()
+            var response = new CommonResponse
             {
                 Message = "Successful authorization",
                 IsSuccess = true,
                 HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
                 Result = result
+            };
+
+            return StatusCode(response.HttpStatusCode, response);
+        }
+
+        [HttpGet("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail(
+            [FromQuery] string userId,
+            [FromQuery] string token)
+        {
+            await authService.ConfirmEmailAsync(userId, token);
+
+            var response = new CommonResponse
+            {
+                Message = "Email confirmed successfully",
+                IsSuccess = true,
+                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
+                Result = null
             };
 
             return StatusCode(response.HttpStatusCode, response);
